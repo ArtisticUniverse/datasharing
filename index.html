@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ratefloor pricing tool</title>
+<meta name="claude:search" content="A pricing website and calculator for freelancers. Enter the income you want, your costs, tax and working weeks to get the lowest hourly rate you can afford, then price a project in up to three options and copy or save a client-ready quote. Teal and white, with a chart of the working year. Also known as a freelance rate calculator, quote builder or proposal maker.">
+<meta name="description" content="Find the lowest hourly rate you can afford to charge, then turn it into a client-ready quote with up to three options. Free, and no account needed.">
+<meta property="og:title" content="Ratefloor: know the lowest rate you can afford">
+<meta property="og:description" content="A rate calculator and quote builder for freelancers.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b5d63'/%3E%3Cpath d='M6 25h20M9 19V8M16 19v-6M23 19v-9' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#eef3f3);--soft:light-dark(#566064,#a5b3b5);--rule:light-dark(#d3dadb,#2c3a3d);--panel:light-dark(#eef5f5,#142023);--teal:#0b5d63;--link:light-dark(#0b5d63,#7fd0d3);--bad:light-dark(#b3261e,#ff9d92);--field:light-dark(#7b888b,#6f8285)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+h1,h2,.fig{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,52px);max-width:19em}h2{font-size:clamp(28px,3.2vw,40px)}h3{font-size:17px;margin:0}
+p{margin:0;max-width:68ch}a{color:var(--link)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid light-dark(#0b8a92,#8fe0e3);outline-offset:2px}
+button,.btn{font:600 16px/1.2 Inter,system-ui,sans-serif;min-height:44px;padding:10px 18px;border:1px solid var(--field);background:none;color:inherit;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn:hover{border-color:currentColor;text-decoration:underline;text-underline-offset:3px}
+.main{background:var(--teal);border-color:var(--teal);color:#fff}
+.quiet{border-color:transparent;padding-inline:10px}
+label{display:block;font-size:14px;font-weight:500}
+input,select{font:16px Inter,system-ui,sans-serif;width:100%;height:44px;margin-top:4px;padding:0 10px;border:1px solid var(--field);border-radius:4px;background:var(--bg);color:var(--ink)}
+input[type=file]{padding:9px;height:auto}
+.top{background:var(--teal);color:#fff;color-scheme:dark}
+.top :focus-visible{outline-color:#fff}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;margin-bottom:clamp(28px,4vw,52px)!important}
+nav a{color:#fff;min-height:44px;display:flex;align-items:center;text-decoration:none}nav a:hover{text-decoration:underline}
+nav b{font:400 22px "Libre Caslon Text",Georgia,serif}nav a:first-child{margin-right:auto}
+.sub{font-size:17px;margin-top:14px}
+.rate{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:32px clamp(28px,5vw,72px);margin-top:32px}
+.top input,.top select{background:#084a4f;color:#fff;border-color:#8fbfc1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start;align-items:end}
+.wide{grid-column:1/-1}
+.fig{font-size:clamp(60px,10vw,120px);line-height:1;overflow-wrap:anywhere}
+.fig{margin-top:14px}.fig small{font:500 18px Inter,system-ui,sans-serif}
+#year{display:flex;align-items:flex-end;gap:2px;height:170px;margin:22px 0 8px;border-bottom:1px solid #fff}
+#year i{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+#year u{background:#3d8a8f}#year s{background:#fff}
+.keys{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px}
+.keys span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:7px;background:#fff;vertical-align:-1px}.keys span+span::before{background:#3d8a8f}.keys span+span+span::before{background:none;border:1px solid #fff}
+#now{margin-top:20px;font-size:17px;font-weight:500}
+.sum{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin-top:32px;border-top:1px solid #8fbfc1;padding-top:16px}
+.sum dt{font-size:14px}.sum dd{margin:0;font-size:22px;font-weight:600;overflow-wrap:anywhere}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(28px,4vw,56px);margin-top:30px;align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack{display:grid;gap:24px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 76px 122px 44px;gap:8px;margin-top:8px}
+.line input,.line select{margin:0}.line button{padding:0;font-size:20px}
+.heads{font-size:14px;font-weight:500;color:var(--soft);margin-top:10px}
+.note{font-size:14px;color:var(--soft)}
+#room{background:var(--panel);padding:14px 16px;max-width:none}#room.bad{color:var(--bad);font-weight:600}
+#paper{color-scheme:light;background:#fff;color:#14161a;border:1px solid #c5cecf;box-shadow:0 10px 30px #0b2e3126;padding:clamp(20px,3.4vw,44px);overflow-wrap:anywhere}
+#paper header{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #0b5d63;padding-bottom:16px;margin-bottom:20px}
+#paper header p+p{text-align:right;flex:none}#paper h3{font:400 26px/1.2 "Libre Caslon Text",Georgia,serif;margin:4px 0 18px}
+#paper img{display:block;max-height:56px;max-width:180px;margin-bottom:8px}
+#paper section{border-top:1px solid #d3dadb;padding:16px 0}#paper section>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:20px;font-weight:600}
+#paper ul{margin:6px 0 0;padding-left:20px}#paper small{display:block;font-size:14px;color:#566064;margin-top:8px}
+.under{margin-top:16px}
+#saved{list-style:none;margin:10px 0 0;padding:0}#saved li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;border-top:1px solid var(--rule);padding:8px 0}#saved span{flex:1 1 180px}
+.tint{background:var(--panel)}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:30px;border-top:2px solid var(--ink)}
+.plans>div{padding:24px clamp(18px,3vw,40px) 8px 0}.plans>div+div{border-left:1px solid var(--rule);padding-left:clamp(18px,3vw,40px);padding-right:0}
+.plans .cost{font:400 44px/1.2 "Libre Caslon Text",Georgia,serif}.plans li{margin:6px 0}.plans ul{padding-left:20px}
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(28px,5vw,72px);margin-top:28px}.faq h3{margin-bottom:6px}
+footer.band{background:var(--teal);color:#fff;padding-block:28px}footer p{font-size:14px;max-width:none}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#14161a;color:#fff;border:1px solid #8fbfc1;padding:8px 16px;border-radius:4px;display:flex;align-items:center;gap:12px;min-height:52px;z-index:9}
+#toast button{border-color:#8fbfc1}
+@media(max-width:860px){.rate,.work{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.plans,.faq{grid-template-columns:minmax(0,1fr)}.plans>div+div{border-left:0;border-top:1px solid var(--rule);padding-left:0}nav{gap:0 16px}#year{gap:1px;height:130px}
+.line{grid-template-columns:76px minmax(0,1fr) 44px;border-top:1px solid var(--rule);padding-top:8px}.line input:first-child{grid-column:1/-1}.heads{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{@page{margin:18mm}:root:root{color-scheme:light}body{background:#fff}body>*,main>*:not(#quote),#quote>*:not(.work),.work>*:not(.out),.out>*:not(#paper){display:none!important}body>main,main>#quote{display:block!important}.band{padding:0}.work{display:block;margin:0}#paper{border:0;box-shadow:none;padding:0}#paper section{break-inside:avoid}}
+@media(min-width:861px){.out{position:sticky;top:16px}}@media print{.out{position:static}}
+</style>
+</head>
+<body>
+<main>
+<div class="band top" id="rate">
+  <nav aria-label="Main"><a href="#rate"><b>Ratefloor</b></a><a href="#quote">Quote</a><a href="#pricing">Pricing</a><a href="#questions">Questions</a></nav>
+  <h1>Find the lowest rate you can afford to charge</h1>
+  <p class="sub">For freelancers. Say what you want to live on, and see what every paid hour has to earn. The figures below are an example, so type over them.</p>
+  <div class="rate">
+    <div class="two">
+      <label>Take-home pay a year<input id="take" type="number" min="0" max="1000000000" step="1000" inputmode="decimal"></label>
+      <label>Currency<select id="cur"></select></label>
+      <label>Business costs a year<input id="costs" type="number" min="0" max="1000000000" step="500" inputmode="decimal"></label>
+      <label>Tax on profit, %<input id="tax" type="number" min="0" max="75" inputmode="decimal"></label>
+      <label>Weeks off a year<input id="off" type="number" min="0" max="51" step="1" inputmode="numeric"></label>
+      <label>Hours worked a week<input id="hours" type="number" min="1" max="100" inputmode="decimal"></label>
+      <label>Share clients pay for, %<input id="paid" type="number" min="1" max="100" inputmode="decimal"></label>
+      <label>Current hourly rate<input id="have" type="number" min="0" max="10000000" inputmode="decimal"></label>
+      <p class="wide" style="font-size:14px">Weeks off should count holidays, sickness and quiet spells. Changing currency doesn't convert amounts.</p>
+    </div>
+    <div>
+      <p>Your floor</p>
+      <div class="fig"><span id="floor" aria-live="polite"></span> <small>an hour</small></div>
+      <div id="year" role="img"></div>
+      <p class="keys"><span>Hours clients pay for</span><span>Admin, sales and learning</span><span>Weeks off</span></p>
+      <p id="now"></p>
+    </div>
+  </div>
+  <dl class="sum" id="sum"></dl>
+</div>
+
+<div class="band" id="quote">
+  <h2>Turn your rate into a quote</h2>
+  <div class="work">
+    <div class="stack">
+      <div class="row"><label style="flex:1 1 200px">Start from a sample project<select id="preset"><option value="">Choose one</option></select></label><button id="fresh" style="align-self:end">New blank quote</button></div>
+      <div class="two">
+        <label>Your business<input id="from" maxlength="80" autocomplete="organization"></label>
+        <label>Client<input id="client" maxlength="80" autocomplete="off"></label>
+        <label class="wide">Project<input id="project" maxlength="120" autocomplete="off"></label>
+      </div>
+      <div>
+        <h3>Work included</h3>
+        <p class="note">Each option contains everything in the one before it. Clients see the work, not your hours.</p>
+        <div class="line heads" aria-hidden="true"><span>Item</span><span>Hours</span><span>Starts in</span></div>
+        <div id="lines"></div>
+        <button id="add" style="margin-top:12px">Add an item</button>
+      </div>
+      <div class="two">
+        <label>Margin above floor, %<input id="margin" type="number" min="0" max="300" inputmode="decimal"></label>
+        <label>Extra time for surprises, %<input id="over" type="number" min="0" max="200" inputmode="decimal"></label>
+        <label>Discount, %<input id="disc" type="number" min="0" max="90" inputmode="decimal"></label>
+        <label>Deposit, %<input id="dep" type="number" min="0" max="100" inputmode="decimal"></label>
+        <label>Quote date<input id="date" type="date"></label>
+        <label>Valid for, days<input id="valid" type="number" min="1" max="365" step="1" inputmode="numeric"></label>
+        <label class="wide" id="logoBox">Your logo (Pro)<input id="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <button id="noLogo" class="wide" hidden>Remove logo</button>
+      </div>
+    </div>
+    <div class="out">
+      <article id="paper" aria-label="Quote preview"></article>
+      <div class="row under"><button class="main" id="copy">Copy quote</button><button id="print">Print or save PDF</button><button id="save">Save quote</button></div>
+      <p id="room" class="under" aria-live="polite"></p>
+      <div id="fixed" class="row under" hidden><p class="note" style="flex:1 1 220px">This saved quote keeps the rate it was priced at.</p><button id="unfix">Use today's rate</button></div>
+      <div class="under" id="savedBox"><h3>Saved quotes</h3><p class="note">Kept in this browser only. Clearing your browser data removes them.</p><ul id="saved"></ul></div>
+    </div>
+  </div>
+</div>
+
+<div class="band tint" id="pricing">
+  <h2>Free to use, with a Pro upgrade</h2>
+  <div class="plans">
+    <div><h3>Free</h3><p class="cost">$0</p><ul><li>The full rate calculator</li><li>Quotes with up to three options</li><li>Two saved quotes</li><li>A small Ratefloor credit on each quote</li></ul></div>
+    <div><h3>Pro</h3><p class="cost" id="price"></p><ul><li>Everything in Free</li><li>Unlimited saved quotes</li><li>Your logo on quotes</li><li>No Ratefloor credit</li></ul>
+      <p id="proState"></p>
+      <div id="buyBox" hidden><a class="btn main" id="buy">Buy Pro</a><form class="row under" id="unlock"><label style="flex:1 1 160px">Already bought? Enter your code<input id="code" autocomplete="off"></label><button style="align-self:end">Unlock</button></form></div>
+    </div>
+  </div>
+</div>
+
+<div class="band" id="questions">
+  <h2>Questions</h2>
+  <div class="faq">
+    <div><h3>How is the floor worked out?</h3><p>Take-home pay is grossed up for tax, then business costs are added. That total is divided by the hours clients pay for, and rounded up.</p></div>
+    <div><h3>Why isn't every hour a paid hour?</h3><p>Finding work, invoicing, email and learning all take time no client is billed for. If you aren't sure of your share, track one normal week and use that.</p></div>
+    <div><h3>What tax rate should I use?</h3><p>Your average rate on profit, including social contributions. Last year's total tax divided by last year's profit is a good start. An accountant can confirm it.</p></div>
+    <div><h3>Where does my information go?</h3><p>Your figures and quotes stay in this browser. There is no account, and the page doesn't send them anywhere.</p></div>
+  </div>
+</div>
+</main>
+<footer class="band"><p>Ratefloor gives estimates, not tax or financial advice. Sales tax and VAT are not included in quotes.</p></footer>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<script>
+/* ---------- Owner settings ----------
+   Pro is free for everyone until BOTH paymentLink and codeHash are set.
+   1. Create a payment link (for example in Stripe) and paste it below.
+   2. Pick an unlock code and show it to buyers on the payment confirmation page.
+   3. Paste the code's SHA-256 hash: printf %s 'YOUR-CODE' | sha256sum
+   The check runs in the browser, so a determined person can bypass it. */
+const CONFIG = { paymentLink: '', codeHash: '', price: '$49' };
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'ratefloor.v1', OPTIONS = ['Essential','Standard','Complete'];
+const RATE = ['take','costs','tax','off','hours','paid','have'], TEXT = ['from','client','project','date'], NUM = ['margin','over','disc','dep','valid'];
+const LIMIT = {};
+for (const id of [...RATE, ...NUM]) LIMIT[id] = [+$(id).min, +$(id).max, ['off','valid'].includes(id)];
+const PRESETS = {
+  'Brand and website': [['Kickoff and plan',6,0],['Logo and colours',18,0],['Five-page website',34,0],['Copywriting for every page',14,1],['Search setup',6,1],['Photo direction and editing',12,2],['Three months of updates',15,2]],
+  'Web app': [['Scope and wireframes',14,0],['Accounts and core screens',60,0],['Testing and launch',16,0],['Payments',22,1],['Admin dashboard',28,1],['Three months of support',24,2]],
+  'Articles': [['Topic plan',4,0],['Four researched articles',24,0],['One round of edits',4,0],['Search research',6,1],['Social posts for each article',6,1],['Four more articles',24,2]],
+  'Consulting': [['Interviews and review',12,0],['Findings report',14,0],['Team workshop',10,1],['90-day action plan',8,1],['Monthly check-ins for a quarter',12,2]]
+};
+const today = () => { const d = new Date(), p = n => String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); };
+const lines = a => a.map(([name,hours,tier]) => ({name,hours,tier}));
+const blank = () => ({id:'',from:'',client:'',project:'',date:today(),margin:20,over:15,disc:0,dep:50,valid:30,fixed:null,lines:[{name:'',hours:0,tier:0}]});
+const fresh = () => ({rate:{take:60000,costs:9000,tax:25,off:6,hours:40,paid:60,have:60,cur:'USD'},
+  q:{...blank(),from:'Your studio',client:'Northgate Bakery',project:'New brand and website',lines:lines(PRESETS['Brand and website'])},saved:[],logo:'',code:''});
+const num = (v,[lo,hi,whole]) => { let n = parseFloat(v); if (!isFinite(n)) n = lo; n = Math.min(hi,Math.max(lo,n)); return whole ? Math.round(n) : n; };
+const CURS = ['USD','EUR','GBP','INR','CAD','AUD','NZD','SGD','AED','ZAR','BRL','MXN'];
+
+/* Accept stored data only in the shape we expect. */
+const cleanQ = q => { const b = {...blank(),...(q && typeof q==='object' ? q : {})};
+  for (const k of ['id',...TEXT]) b[k] = String(b[k] ?? '');
+  for (const k of NUM) b[k] = num(b[k],LIMIT[k]);
+  b.lines = (Array.isArray(b.lines)?b.lines:[]).map(l => ({name:String(l?.name??''),hours:num(l?.hours,[0,10000]),tier:num(l?.tier,[0,2,true])}));
+  b.fixed = b.fixed && b.fixed.floor>0 && CURS.includes(b.fixed.cur) ? {floor:+b.fixed.floor,cur:b.fixed.cur} : null; return b; };
+const clean = d => { const f = fresh(); if (!d || typeof d!=='object') return f;
+  for (const k of RATE) if (d.rate?.[k] !== undefined) f.rate[k] = num(d.rate[k],LIMIT[k]);
+  if (CURS.includes(d.rate?.cur)) f.rate.cur = d.rate.cur;
+  if (d.q) f.q = cleanQ(d.q);
+  if (Array.isArray(d.saved)) f.saved = d.saved.map(cleanQ);
+  if (/^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(d.logo)) f.logo = d.logo;
+  f.code = String(d.code ?? ''); return f; };
+
+let S, pro = false, timer, canStore = true;
+const selling = /^https:\/\//.test(CONFIG.paymentLink) && /^[0-9a-f]{64}$/i.test(CONFIG.codeHash);
+const store = () => { try { localStorage.setItem(KEY,JSON.stringify(S)); canStore = true; } catch { canStore = false; } return canStore; };
+const money = (n,cur) => new Intl.NumberFormat(cur==='INR'?'en-IN':undefined,{style:'currency',currency:cur,maximumFractionDigits:0,minimumFractionDigits:0}).format(n);
+const up = n => Math.ceil(n-1e-9);
+const nice = n => { if (n<=0) return 0; const step = Math.max(1,10**(Math.floor(Math.log10(n))-2)); return up(n/step)*step; };
+const trim = n => String(Math.round(n*10)/10);
+
+const calc = r => { const profit = r.take/(1-r.tax/100), revenue = profit+r.costs, hours = (52-r.off)*r.hours*r.paid/100;
+  const earned = r.have*hours-r.costs; return {profit,revenue,hours,floor:Math.max(1,up(revenue/hours)),pay:earned>0?earned*(1-r.tax/100):earned}; };
+const priced = q => { const f = q.fixed || {floor:calc(S.rate).floor,cur:S.rate.cur}, target = up(f.floor*(1+q.margin/100)), out = [];
+  OPTIONS.forEach((name,t) => { const own = q.lines.filter(l => l.tier===t && l.name.trim()); if (!own.length) return;
+    const hours = q.lines.filter(l => l.tier<=t && l.name.trim()).reduce((a,l) => a+l.hours,0)*(1+q.over/100);
+    const list = nice(hours*target), price = Math.round(list*(1-q.disc/100));
+    out.push({name,own,after:out.at(-1)?.name,hours,list,price,min:up(hours*f.floor)}); });
+  return {...f,target,out}; };
+const day = (s,add=0) => { const [y,m,d] = s.split('-').map(Number); if (!y||!m||!d) return ''; return new Date(y,m-1,d+add).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}); };
+const terms = q => [q.dep>=100?'Full payment before work starts.':q.dep>0?`${trim(q.dep)}% deposit to start, the rest on delivery.`:'Payment on delivery.', day(q.date)&&`Valid until ${day(q.date,q.valid)}.`, 'Sales tax or VAT not included.'].filter(Boolean).join(' ');
+
+const drawRate = () => { const r = S.rate, c = calc(r), m = n => money(n,r.cur);
+  $('floor').textContent = m(c.floor);
+  $('year').innerHTML = Array.from({length:52},(_,i) => { const off = Math.floor((i+1)*r.off/52)>Math.floor(i*r.off/52), h = r.hours/Math.max(50,r.hours)*100;
+    return off?'<i></i>':`<i><u style="height:${h*(1-r.paid/100)}%"></u><s style="height:${h*r.paid/100}%"></s></i>`; }).join('');
+  $('year').ariaLabel = `A year of 52 weeks: ${r.off} off, and ${52-r.off} working weeks of ${trim(r.hours)} hours, of which ${trim(r.paid)}% is paid.`;
+  const gap = c.pay-r.take;
+  $('now').textContent = !r.have ? '' : c.pay<0 ? `At ${m(r.have)} an hour you wouldn't cover your business costs.` :
+    gap<0 ? `At ${m(r.have)} an hour you'd take home ${m(c.pay)}, which is ${m(-gap)} short of your goal.` : `At ${m(r.have)} an hour you'd take home ${m(c.pay)}, which meets your goal.`;
+  $('sum').innerHTML = [['Clients must pay you, a year',m(c.revenue)],['Set aside for tax',m(c.profit-r.take)],['Paid hours a year',Math.round(c.hours).toLocaleString()],['An eight-hour day',m(c.floor*8)]].map(([a,b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join(''); };
+
+const drawQuote = () => { const q = S.q, p = priced(q), m = n => money(n,p.cur);
+  $('paper').innerHTML = `<header><p>${pro&&S.logo?`<img src="${S.logo}" alt="">`:''}<b>${esc(q.from||'Your business')}</b></p><p><b>Quote</b><br>${esc(day(q.date))}</p></header>
+    <p>For ${esc(q.client||'your client')}</p><h3>${esc(q.project||'Untitled project')}</h3>` +
+    (p.out.map(o => `<section><div><span>${o.name}</span><span>${esc(m(o.price))}</span></div><ul>${o.after?`<li>Everything in ${o.after}</li>`:''}${o.own.map(l => `<li>${esc(l.name)}</li>`).join('')}</ul>${q.disc>0?`<small>Includes a ${trim(q.disc)}% discount from ${esc(m(o.list))}</small>`:''}</section>`).join('') || '<section>Add an item to see prices.</section>') +
+    `<section><p>${esc(terms(q))}</p>${pro?'':'<small>Priced with Ratefloor</small>'}</section>`;
+  const live = p.out.filter(o => o.hours>0), empty = q.lines.some(l => l.name.trim() && !l.hours), low = live.length ? live.reduce((a,o) => o.price/o.hours<a.price/a.hours?o:a) : null, bad = live.find(o => o.price<o.min);
+  $('room').className = bad?'under bad':'under';
+  $('room').textContent = !low ? 'Name an item and give it some hours to price this quote.' :
+    (bad ? `This is below your floor. Don't go under ${live.map(o => `${m(o.min)} for ${o.name}`).join(', ')}.` :
+    `You earn at least ${m(Math.floor(low.price/low.hours+1e-9))} an hour, against a floor of ${m(p.floor)}. The lowest you can go is ${live.map(o => `${m(o.min)} for ${o.name}`).join(', ')}.`) + (empty?' Some items have no hours yet.':'');
+  const c = calc(S.rate); $('fixed').hidden = !q.fixed || (q.fixed.floor===c.floor && q.fixed.cur===S.rate.cur);
+  $('noLogo').hidden = !S.logo || !pro; };
+
+const drawLines = () => { $('lines').innerHTML = S.q.lines.map((l,i) => `<div class="line" data-i="${i}"><input id="n${i}" data-k="name" maxlength="120" aria-label="Item ${i+1}" placeholder="What you'll do" value="${esc(l.name)}"><input id="h${i}" data-k="hours" type="number" min="0" max="10000" inputmode="decimal" aria-label="Hours for item ${i+1}" value="${l.hours}"><select id="t${i}" data-k="tier" aria-label="Item ${i+1} starts in">${OPTIONS.map((o,t) => `<option value="${t}"${t===l.tier?' selected':''}>${o}</option>`).join('')}</select><button data-del aria-label="Remove item ${i+1}">×</button></div>`).join(''); };
+const drawSaved = () => { $('savedBox').hidden = !S.saved.length;
+  $('saved').innerHTML = S.saved.map((q,i) => `<li data-i="${i}"><span><b>${esc(q.project||'Untitled project')}</b><br>${esc(q.client||'No client')}</span><button class="quiet" data-a="open">Open</button><button class="quiet" data-a="copy">Duplicate</button><button class="quiet" data-a="del">Delete</button></li>`).join(''); };
+const drawPlan = () => { $('price').textContent = selling?CONFIG.price:'Free for now'; $('buyBox').hidden = !selling||pro; $('logo').disabled = !pro;
+  if (selling) $('buy').href = CONFIG.paymentLink;
+  $('proState').textContent = !selling ? 'Every Pro feature is switched on for everyone during launch.' : pro ? 'Pro is unlocked in this browser.' : 'One payment, no subscription.'; };
+const all = () => { for (const k of RATE) $(k).value = S.rate[k]; $('cur').value = S.rate.cur; for (const k of [...TEXT,...NUM]) $(k).value = S.q[k]; drawLines(); drawRate(); drawQuote(); drawSaved(); drawPlan(); };
+
+const toast = (text,undo) => { clearTimeout(timer); const t = $('toast'), b = t.lastElementChild; t.firstElementChild.textContent = text; b.hidden = !undo; t.hidden = false;
+  b.onclick = () => { S = clean(JSON.parse(undo)); store(); all(); t.hidden = true; }; timer = setTimeout(() => t.hidden = true, undo?8000:4000); };
+const change = (text,fn) => { const was = JSON.stringify(S); fn(); store(); all(); toast(text,was); };
+/* An older Undo would discard newer typing, so typing dismisses it. */
+const edited = () => { $('toast').hidden = true; store(); };
+
+const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2,'0')).join('');
+const check = async () => { try { pro = !selling || (!!S.code && await hash(S.code)===CONFIG.codeHash.toLowerCase()); } catch { pro = false; } };
+
+const start = async d => {
+  let old = d; if (!old?.rate) try { old = JSON.parse(localStorage.getItem(KEY)); } catch { old = null; }
+  S = clean(old); pro = !selling;
+  $('cur').innerHTML = CURS.map(c => `<option>${c}</option>`).join('');
+  $('preset').insertAdjacentHTML('beforeend',Object.keys(PRESETS).map(k => `<option>${k}</option>`).join(''));
+  $('print').hidden = self!==top;
+  all();
+  for (const k of RATE) { $(k).oninput = e => { S.rate[k] = num(e.target.value,LIMIT[k]); drawRate(); drawQuote(); edited(); }; $(k).onchange = e => e.target.value = S.rate[k]; }
+  $('cur').onchange = e => { S.rate.cur = e.target.value; drawRate(); drawQuote(); edited(); };
+  for (const k of TEXT) $(k).oninput = e => { S.q[k] = e.target.value; drawQuote(); edited(); };
+  for (const k of NUM) { $(k).oninput = e => { S.q[k] = num(e.target.value,LIMIT[k]); drawQuote(); edited(); }; $(k).onchange = e => e.target.value = S.q[k]; }
+  $('lines').oninput = e => { const l = S.q.lines[e.target.closest('.line').dataset.i], k = e.target.dataset.k;
+    l[k] = k==='name' ? e.target.value : k==='hours' ? num(e.target.value,[0,10000]) : +e.target.value; drawQuote(); edited(); };
+  $('lines').onchange = e => { if (e.target.dataset.k==='hours') e.target.value = S.q.lines[e.target.closest('.line').dataset.i].hours; };
+  $('lines').onclick = e => { if ('del' in e.target.dataset) { const i = +e.target.closest('.line').dataset.i; change('Item removed',() => S.q.lines.splice(i,1)); ($('n'+Math.min(i,S.q.lines.length-1)) || $('add')).focus(); } };
+  $('add').onclick = () => { S.q.lines.push({name:'',hours:0,tier:0}); drawLines(); drawQuote(); edited(); $('n'+(S.q.lines.length-1)).focus(); };
+  $('preset').onchange = e => { const k = e.target.value; e.target.value = ''; if (k) change(`${k} sample loaded`,() => S.q = {...blank(),from:S.q.from,project:k,lines:lines(PRESETS[k])}); };
+  $('fresh').onclick = () => change('Started a blank quote',() => S.q = {...blank(),from:S.q.from});
+  $('unfix').onclick = () => change('Now using today\'s rate',() => S.q.fixed = null);
+  $('save').onclick = () => { const at = S.saved.findIndex(q => q.id && q.id===S.q.id);
+    if (at<0 && !pro && S.saved.length>=2) return toast('Free keeps two saved quotes. Delete one, or get Pro.');
+    const was = JSON.stringify(S), {floor,cur} = priced(S.q);
+    S.q.id ||= Date.now().toString(36)+Math.random().toString(36).slice(2,6); S.q.fixed = {floor,cur};
+    const copy = structuredClone(S.q); at<0 ? S.saved.unshift(copy) : S.saved[at] = copy;
+    if (!store()) { S = clean(JSON.parse(was)); store(); return toast('This browser couldn\'t save the quote. Copy it instead.'); }
+    drawSaved(); drawQuote(); toast(at<0?'Quote saved':'Saved quote updated'); };
+  $('saved').onclick = e => { const a = e.target.dataset.a; if (!a) return; const i = +e.target.closest('li').dataset.i, q = S.saved[i];
+    if (a==='del') change('Quote deleted',() => { S.saved.splice(i,1); if (S.q.id===q.id) S.q.id = ''; });
+    else { change(a==='open'?'Quote opened':'Copy ready to edit',() => S.q = {...structuredClone(q),...(a==='copy'?{id:'',date:today(),fixed:null}:{})}); $('quote').scrollIntoView(); } };
+  $('copy').onclick = async () => { const q = S.q, p = priced(q);
+    const text = [`Quote from ${q.from||'your business'}`,`For ${q.client||'your client'}: ${q.project||'Untitled project'}`,day(q.date),'',
+      ...p.out.flatMap(o => [`${o.name}: ${money(o.price,p.cur)}${q.disc>0?` (includes a ${trim(q.disc)}% discount from ${money(o.list,p.cur)})`:''}`,...(o.after?[`- Everything in ${o.after}`]:[]),...o.own.map(l => '- '+l.name),'']),terms(q),...(pro?[]:['Priced with Ratefloor'])].join('\n');
+    try { await navigator.clipboard.writeText(text); toast('Quote copied. Paste it into an email.'); }
+    catch { getSelection().selectAllChildren($('paper')); toast('Quote selected. Press Ctrl or Cmd and C to copy.'); } };
+  $('print').onclick = () => print();
+  $('noLogo').onclick = () => change('Logo removed',() => S.logo = '');
+  $('logo').onchange = async e => { const f = e.target.files[0]; if (!f || !pro) return;
+    try { const b = await createImageBitmap(f), k = Math.min(1,360/b.width,160/b.height), c = document.createElement('canvas');
+      c.width = Math.max(1,b.width*k); c.height = Math.max(1,b.height*k); c.getContext('2d').drawImage(b,0,0,c.width,c.height); const url = c.toDataURL('image/png'); change('Logo added',() => S.logo = url); }
+    catch { toast('That file isn\'t an image this browser can read. Try a PNG or JPEG.'); } e.target.value = ''; };
+  $('unlock').onsubmit = async e => { e.preventDefault(); const was = S.code; S.code = $('code').value.trim(); await check();
+    if (pro) { $('code').value = ''; store(); all(); toast('Pro unlocked. Thank you!'); } else { S.code = was; toast('That code doesn\'t match. Check your payment confirmation.'); } };
+  self.claude?.hot?.snapshot?.(() => ({...S,code:''}));
+  if (selling) { await check(); drawPlan(); drawQuote(); }
+};
+const hot = self.claude?.hot; hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
